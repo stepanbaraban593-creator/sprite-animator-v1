@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Спрайт-аниматор</title>
+<meta name="claude:search" content="Редактор 2D-анимации в браузере, похожий на Adobe Animate. Рисуйте покадрово на слоях, импортируйте спрайты, двигайте их по ключевым кадрам с автоматической интерполяцией, смотрите на таймлайне и экспортируйте спрайт-лист PNG. Тёмный интерфейс с сеткой таймлайна. Импортированную картинку или спрайт-лист можно нарезать на отдельные спрайты автоматически, сеткой или вручную. Внизу кинолента кадров с миниатюрами: новый кадр, копия, удаление и перестановка, как в «Рисуем мультфильмы». Полупрозрачные тени спрайта показывают его положение на соседних кадрах. Горячие клавиши: поворот, отражение, прозрачность, смена слоя. Спрайты из нескольких кадров с авто-циклом, как анимация ходьбы. Положение киноленты кадров настраивается: снизу, сверху, слева или справа. Боковая панель: настройки, список спрайтов, язык (русский и английский), свой курсор и цветные тени кадров как в Adobe Animate. Библиотека спрайтов с отсеками сохраняется навсегда, горячие клавиши и вид кнопок настраиваются.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e9e6df;--pn:#f6f4ef;--ln:#c9c4b8;--tx:#23201b;--mu:#6d675b;--ac:#1c6e8c;--ky:#d2461f;--st:#fff;--hl:#bfe3ef;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181b;--pn:#1e2226;--ln:#343a40;--tx:#e6e3dc;--mu:#98a0a6;--ac:#4fb3d4;--ky:#ff7a4f;--st:#fff;--hl:#27424d;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#15181b;--pn:#1e2226;--ln:#343a40;--tx:#e6e3dc;--mu:#98a0a6;--ac:#4fb3d4;--ky:#ff7a4f;--st:#fff;--hl:#27424d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13px/1.4 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto 210px;grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "m" "f" "t";overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{background:var(--pn);border:1px solid var(--ln);border-radius:var(--br);padding:var(--bp) calc(var(--bp)*1.8);cursor:pointer}
+button:hover{border-color:var(--ac)}button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;background:var(--pn);border-bottom:1px solid var(--ln)}
+header b{margin-right:8px;font-size:15px}.sep{width:1px;height:22px;background:var(--ln);margin:0 4px}
+input[type=number]{width:56px;background:var(--bg);border:1px solid var(--ln);border-radius:4px;padding:3px}
+input[type=color]{width:30px;height:28px;padding:0;border:1px solid var(--ln);background:none}
+main{display:grid;grid-template-columns:1fr 190px;min-height:0}
+#wrap{display:grid;place-items:center;overflow:auto;padding:12px;min-width:0}
+#stage{width:min(100%,960px);aspect-ratio:16/9;background:var(--st);box-shadow:0 0 0 1px var(--ln);touch-action:none;cursor:crosshair;max-height:100%}
+aside{background:var(--pn);border-left:1px solid var(--ln);padding:10px;overflow:auto}
+aside label{display:block;margin:8px 0 2px;color:var(--mu)}aside input[type=range]{width:100%}
+aside p{color:var(--mu);margin:6px 0}
+#tl{background:var(--pn);border-top:1px solid var(--ln);display:grid;grid-template-rows:auto 1fr;min-height:0}
+#tb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--ln)}
+#grid{overflow:auto;position:relative}
+.row{display:flex;height:24px;border-bottom:1px solid var(--ln);width:max-content}
+.nm{position:sticky;left:0;z-index:2;width:130px;flex:none;background:var(--pn);border-right:1px solid var(--ln);padding:2px 6px;display:flex;gap:6px;align-items:center;cursor:pointer;overflow:hidden;white-space:nowrap}
+.nm.cur{background:var(--hl)}.nm span{cursor:pointer}
+.c{width:22px;flex:none;border-right:1px solid var(--ln);text-align:center;font-size:11px;line-height:22px;cursor:pointer;color:var(--ky);user-select:none}
+.c.h{color:var(--mu);background:var(--bg)}.c.p{background:var(--hl)}.c.d{background:color-mix(in srgb,var(--ac) 16%,transparent)}.c.f{box-shadow:inset 2px 0 0 var(--ac)}.c.q{box-shadow:inset 0 0 0 2px var(--ac)}
+#fs{background:var(--pn);border-top:1px solid var(--ln);min-width:0}.ft{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:5px 8px}
+#film{display:flex;gap:6px;overflow-x:auto;padding:2px 8px 8px}.th{position:relative;flex:none;cursor:pointer;border:2px solid var(--ln);border-radius:4px;background:#fff}.th.on{border-color:var(--ky)}.th canvas{display:block;width:var(--tw);height:calc(var(--tw)*9/16)}
+.th i{position:absolute;left:0;bottom:0;background:var(--pn);color:var(--tx);font:11px/1 sans-serif;padding:2px 5px;border-top-right-radius:4px}
+:root{--tw:96px}header{grid-area:h}main{grid-area:m}#fs{grid-area:f}#tl{grid-area:t}
+body[data-film=top]{grid-template-rows:auto auto 1fr 210px;grid-template-areas:"h" "f" "m" "t"}
+body[data-film=left]{grid-template-rows:auto 1fr 210px;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"h h" "f m" "t t"}
+body[data-film=right]{grid-template-rows:auto 1fr 210px;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h h" "m f" "t t"}
+body[data-film=left] #fs,body[data-film=right] #fs{display:flex;flex-direction:column;min-height:0;width:calc(var(--tw) + 40px);min-width:132px}
+body[data-film=left] #fs{border-top:0;border-right:1px solid var(--ln)}body[data-film=right] #fs{border-top:0;border-left:1px solid var(--ln)}body[data-film=top] #fs{border-top:0;border-bottom:1px solid var(--ln)}
+body[data-film=left] .ft,body[data-film=right] .ft{flex-direction:column;align-items:stretch}
+body[data-film=left] #film,body[data-film=right] #film{flex-direction:column;align-items:center;overflow-x:hidden;overflow-y:auto;flex:1;min-height:0}
+#fs[hidden]{display:none!important}
+#set{position:fixed;top:calc(env(safe-area-inset-top,0px) + 48px);right:8px;z-index:40;width:270px;max-width:calc(100vw - 16px);background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:12px;box-shadow:0 6px 24px #0005}
+#set label{display:block;margin:10px 0 4px;color:var(--mu)}#set .pr{display:flex;flex-wrap:wrap;gap:6px}#set input[type=range]{width:100%}
+#cpx{width:192px;height:192px;image-rendering:pixelated;border:1px solid var(--ln);background:conic-gradient(#ccc 25%,#fff 0 50%,#ccc 0 75%,#fff 0) 0 0/24px 24px;cursor:crosshair;touch-action:none}
+#dw{position:fixed;left:0;top:50px;bottom:0;width:300px;max-width:88vw;transform:translateX(-100%);transition:transform .2s;z-index:30;background:var(--pn);border-right:1px solid var(--ln);display:flex;flex-direction:column;box-shadow:0 0 18px #0004}
+#dw.open{transform:none}#dwb{position:absolute;left:100%;top:40%;width:22px;height:64px;padding:0;border-radius:0 8px 8px 0;border-left:0;font-size:16px}
+.dt{display:flex;flex-wrap:wrap;gap:4px;padding:8px;border-bottom:1px solid var(--ln)}.db{padding:10px;overflow:auto;flex:1}
+.db label{display:block;margin:10px 0 4px;color:var(--mu)}.db .pr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.db input[type=range]{width:100%}
+#cur{position:fixed;left:0;top:0;pointer-events:none;z-index:20;transform:translate(-50%,-50%);display:none;box-sizing:border-box}.nocur{cursor:none!important}
+.sr{display:flex;gap:6px;align-items:center;padding:4px;border:1px solid var(--ln);border-radius:6px;margin:4px 0;cursor:pointer}.sr.on{border-color:var(--ky);background:var(--hl)}.sr img{width:34px;height:34px;object-fit:contain;background:#fff;border-radius:3px}.sr span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root{--bp:5px;--br:5px}
+.lg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.li{position:relative;border:1px solid var(--ln);border-radius:6px;background:#fff;aspect-ratio:1;cursor:pointer;overflow:hidden}.li img{width:100%;height:100%;object-fit:contain}
+.li button{position:absolute;top:2px;padding:0 4px;font-size:11px;display:none}.li:hover button{display:block}.li button:first-of-type{left:2px}.li button:last-of-type{right:2px}
+#slm{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:50}#slm[hidden]{display:none}
+.mb{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:10px;max-width:96vw;max-height:94vh;display:flex;flex-direction:column;gap:8px}
+.mt{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.mt label{color:var(--mu)}.cw{overflow:auto;min-height:0}
+#slc{display:block;cursor:crosshair;background:conic-gradient(#ccc 25%,#fff 0 50%,#ccc 0 75%,#fff 0) 0 0/16px 16px;touch-action:none}
+@media (max-width:640px){main{grid-template-columns:1fr}aside{display:none}}
+</style>
+</head>
+<body>
+<header>
+<b>Спрайт-аниматор</b>
+<button id="tSel" title="V">Выбор</button><button id="tBr" class="on" title="B">Кисть</button><button id="tEr" title="E">Ластик</button>
+<input type="color" id="col" value="#d2461f" aria-label="Цвет"><input type="number" id="sz" value="6" min="1" max="80" aria-label="Размер">
+<span class="sep"></span>
+<button id="imp">Импорт спрайтов</button><button id="demo">Тест-спрайт</button><input type="file" id="file" accept="image/*" multiple hidden>
+<span class="sep"></span>
+<button id="sheet">Экспорт PNG-листа</button><button id="save">Сохранить</button><button id="load">Открыть</button><input type="file" id="lf" accept=".json" hidden><span class="sep"></span><button id="cfgB">⚙ Настройки</button>
+</header>
+<div id="set" hidden></div><div id="cur"></div><div id="dw"><button id="dwb" title="Панель">›</button><div class="dt"><button data-t="s" class="on">Настройки</button><button data-t="p">Спрайты</button><button data-t="l">Язык</button><button data-t="i">Интерфейс</button></div><div class="db" id="t-s"><b>Настройки</b>
+<label>Положение кадров</label><div class="pr"><button data-p="bottom">Снизу</button><button data-p="top">Сверху</button><button data-p="left">Слева</button><button data-p="right">Справа</button></div>
+<label>Размер миниатюр</label><input type="range" id="szT" min="56" max="200" step="4">
+<label><input type="checkbox" id="shF"> Показывать киноленту кадров</label>
+<label>Горячие клавиши (клик — назначить)</label><div id="kb"></div><button id="kreset">Сбросить клавиши</button><label>Размер кнопок</label><input type="range" id="bp" min="2" max="12" step="1"><label>Скругление кнопок</label><input type="range" id="br" min="0" max="20" step="1"><label>Для аниматора</label><label><input type="checkbox" id="pth"> Траектория выбранного спрайта</label><label><input type="checkbox" id="grd"> Сетка на сцене</label><input type="range" id="gs" min="16" max="120" step="4"></div>
+<div class="db" id="t-p" hidden><b>Библиотека (сохраняется навсегда)</b><div id="lib"></div><div class="pr"><input id="fname" placeholder="Название отсека" style="flex:1;min-width:0"><button id="fadd">+ Отсек</button></div><div class="pr" style="margin-top:4px"><button id="fren">Переименовать</button><button id="fdel">Удалить отсек</button></div><b style="display:block;margin-top:12px">На сцене</b><div id="spl"></div></div>
+<div class="db" id="t-l" hidden><b>Язык</b><div class="pr" style="margin-top:8px"><button data-l="ru">Русский</button><button data-l="en">English</button></div></div>
+<div class="db" id="t-i" hidden><b>Интерфейс</b>
+<label>Курсор кисти</label><div class="pr"><button data-c="ring">Кружок</button><button data-c="cross">Крестик</button><button data-c="custom">Свой</button><button data-c="native">Системный</button></div>
+<label>Цвет курсора</label><input type="color" id="cc">
+<label>Нарисовать свой курсор (16×16)</label><canvas id="cpx" width="16" height="16"></canvas>
+<div class="pr" style="margin-top:6px"><input type="color" id="pc" value="#d2461f"><button id="pe">Стереть</button><button id="pk">Очистить</button><button id="pa">Применить</button></div>
+<label>Тени соседних кадров</label><div class="pr"><button data-g="classic">Классика</button><button data-g="plain">Без цвета</button><button data-g="warm">Тёплые</button></div>
+<label>Цвет прошлого / будущего</label><div class="pr"><input type="color" id="gp"><input type="color" id="gn"></div>
+<label>Яркость теней</label><input type="range" id="go" min="20" max="250" step="5">
+<label>Акцент / фон сцены</label><div class="pr"><input type="color" id="ac"><input type="color" id="bg"></div>
+<label>Тема</label><div class="pr"><button data-th="auto">Авто</button><button data-th="light">Светлая</button><button data-th="dark">Тёмная</button></div></div></div>
+<main>
+<div id="wrap"><canvas id="stage" width="640" height="360"></canvas></div>
+<aside>
+<b>Свойства спрайта</b>
+<p id="hk" style="font-size:12px">Клавиши: Пробел — новый кадр (Shift — копия), P — играть, A/D — поворот (можно зажать), F — отразить, V/B — кадр спрайта, Z/X — слой ниже/выше, Ш/Н — прозрачность ±1%, 1/2/3 — выбор/кисть/ластик.</p>
+<p id="nosel">Выберите спрайт инструментом «Выбор». Перетащите его на другом кадре, и между ключами пройдёт твин.</p>
+<div id="pp" hidden>
+<label>Масштаб <span id="vs"></span></label><input type="range" id="rs" min="0.1" max="4" step="0.05">
+<label>Поворот <span id="vr"></span>°</label><input type="range" id="rr" min="-720" max="720" step="1">
+<label>X</label><input type="number" id="px"><label>Y</label><input type="number" id="py">
+<p><button id="kf">Ключ здесь</button> <button id="dk">Удалить ключ</button></p>
+<label>Прозрачность <span id="vo"></span>%</label><input type="range" id="ro" min="0" max="100" step="1">
+<div id="fr" hidden><label>Кадр спрайта <span id="vf"></span></label><button id="fp">◀ V</button> <button id="fn">B ▶</button><label>Авто-цикл: менять кадр каждые N кадров (0 = выкл)</label><input type="number" id="cy" min="0" max="60" value="0"></div>
+<p><button id="fl">Отразить (F)</button></p>
+<p><button id="cut">Вырезать части…</button></p>
+<p><button id="ds">Удалить спрайт</button></p>
+</div>
+</aside>
+</main>
+<section id="fs"><div class="ft"><b>Кадры</b><button id="fNew" title="N">+ Новый кадр</button><button id="fDup" title="Shift+N">Копия кадра</button><button id="fDel">Удалить кадр</button><button id="fL">← Влево</button><button id="fR">Вправо →</button></div><div id="film"></div></section>
+<section id="tl">
+<div id="tb">
+<button id="play">▶ Играть</button><button id="prev">◀</button><button id="next">▶</button>
+<label>FPS <input type="number" id="fps" value="12" min="1" max="60"></label>
+<button id="onion">Калька</button><button id="ghost" class="on" title="Тени спрайтов соседних кадров">Тени</button><button id="loop" class="on">Цикл</button>
+<span class="sep"></span>
+<button id="addF">+ Кадр</button><button id="delF">− Кадр</button><button id="keyF" title="F6">Ключевой кадр</button><button id="clrF">Очистить кадр</button>
+<span class="sep"></span>
+<button id="addL">+ Слой</button><button id="delL">− Слой</button>
+<span id="info" style="color:var(--mu)"></span>
+</div>
+<div id="grid"></div>
+</section>
+<div id="slm" hidden><div class="mb">
+<div class="mt"><b>Нарезка спрайтов</b>
+<button id="mA" class="on">Авто</button><button id="mG">Сетка</button><button id="mM">Вручную</button>
+<span id="gA"><label>Слияние, px <input type="number" id="gap" value="4" min="0" max="60"></label></span>
+<span id="gG" hidden><label>Колонок <input type="number" id="gc" value="4" min="1" max="64"></label> <label>Строк <input type="number" id="gr" value="1" min="1" max="64"></label></span>
+<button id="sAll">Выбрать все</button><button id="sNone">Снять все</button></div>
+<div class="cw"><canvas id="slc"></canvas></div>
+<div class="mt"><span id="sln" style="color:var(--mu);flex:1"></span><button id="sWh">Добавить целиком</button><button id="sFr" class="on" title="Выбранные рамки станут кадрами одного спрайта">Один спрайт из кадров</button><button id="sOk">Добавить выбранные</button><button id="sNo">Отмена</button></div>
+</div></div>
+<script>
+const W=640,H=360,$=id=>document.getElementById(id);
+const cv=$('stage'),cx=cv.getContext('2d');
+const S={n:24,fps:12,f:0,l:0,layers:[],tool:'brush',onion:false,loop:true,sel:null,play:false,uid:1};
+const mkC=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
+function addLayer(){S.layers.push({name:'Слой '+(S.layers.length+1),vis:true,cells:{},sprites:[]});S.l=S.layers.length-1}
+const held=(L,f)=>{for(let i=f;i>=0;i--)if(L.cells[i])return L.cells[i];return null};
+const DF={x:W/2,y:H/2,s:1,r:0,o:1,fx:1,fr:0};
+function spImg(sp,t,f){if(!sp.frames)return sp.img;const n=sp.frames.length,c=sp.cyc>0?Math.floor(f/sp.cyc):0;return sp.frames[(((t.fr|0)+c)%n+n)%n]}
+function tf(sp,f){const ks=Object.keys(sp.keys).map(Number).sort((a,b)=>a-b);if(!ks.length||f<ks[0])return null;let a=ks[0],b=null;for(const k of ks){if(k<=f)a=k;else{b=k;break}}const A={...DF,...sp.keys[a]};if(b===null)return A;const B={...DF,...sp.keys[b]},t=(f-a)/(b-a),m=p=>A[p]+(B[p]-A[p])*t;return{...A,x:m('x'),y:m('y'),s:m('s'),r:m('r'),o:m('o')}}
+function setKey(sp,f,patch){sp.keys[f]={...(tf(sp,f)||{x:W/2,y:H/2,s:1,r:0}),...patch}}
+function drawFrame(c,f,a=1){c.globalAlpha=a;for(const L of S.layers){if(!L.vis)continue;const k=held(L,f);if(k)c.drawImage(k,0,0);for(const sp of L.sprites){const t=tf(sp,f);if(!t)continue;const im=spImg(sp,t,f);c.save();c.globalAlpha=a*t.o;c.translate(t.x,t.y);c.rotate(t.r*Math.PI/180);c.scale(t.s*t.fx,t.s);c.drawImage(im,-im.width/2,-im.height/2);c.restore()}}c.globalAlpha=1}
+function render(){cx.fillStyle=CFG.bg;cx.fillRect(0,0,W,H);if(S.onion&&S.f>0&&!S.play)drawFrame(cx,S.f-1,.25);if(S.ghost&&!S.play)ghosts();drawFrame(cx,S.f);
+ if(S.sel&&!S.play){const t=tf(S.sel,S.f);if(t){const im=spImg(S.sel,t,S.f),w=im.width*t.s,h=im.height*t.s;cx.save();cx.translate(t.x,t.y);cx.rotate(t.r*Math.PI/180);cx.strokeStyle='#1c6e8c';cx.setLineDash([5,4]);cx.lineWidth=1.5;cx.strokeRect(-w/2,-h/2,w,h);cx.restore()}}
+ overlays();$('info').textContent=`${tr('Кадр')} ${S.f+1}/${S.n} · ${(S.f/S.fps).toFixed(2)} ${tr('с')}`;if(!S.play)thq()}
+function buildTL(){const g=$('grid');g.innerHTML='';
+ const hr=document.createElement('div');hr.className='row';hr.innerHTML='<div class="nm" style="cursor:default;color:var(--mu)">'+tr('Слои')+'</div>';
+ for(let i=0;i<S.n;i++){const c=document.createElement('div');c.className='c h'+(i===S.f?' p':'');c.textContent=(i+1)%5===0||i===0?i+1:'';c.onclick=()=>go(i);hr.appendChild(c)}g.appendChild(hr);
+ for(let li=S.layers.length-1;li>=0;li--){const L=S.layers[li],r=document.createElement('div');r.className='row';
+  const n=document.createElement('div');n.className='nm'+(li===S.l?' cur':'');n.innerHTML=`<span>${L.vis?'●':'○'}</span>${lname(L.name)}`;
+  n.firstChild.onclick=e=>{e.stopPropagation();L.vis=!L.vis;buildTL();render()};n.onclick=()=>{S.l=li;buildTL()};n.ondblclick=()=>{const v=prompt('Имя слоя',L.name);if(v){L.name=v;buildTL()}};r.appendChild(n);
+  const ks=new Set(L.sprites.flatMap(s=>Object.keys(s.keys).map(Number)));
+  for(let i=0;i<S.n;i++){const c=document.createElement('div');let cl='c';if(i===S.f)cl+=' p';if(L.cells[i])cl+=' f';if(held(L,i)&&!L.cells[i])cl+=' d';if(ks.has(i))cl+=' q';c.className=cl;c.textContent=L.cells[i]?'●':ks.has(i)?'◆':'';
+   c.onclick=()=>{S.l=li;go(i)};r.appendChild(c)}g.appendChild(r)}filmSync()}
+function go(f){S.f=Math.max(0,Math.min(S.n-1,f));buildTL();render();props()}
+function props(){const t=S.sel&&tf(S.sel,S.f);$('pp').hidden=!t;$('nosel').hidden=!!t;if(!t)return;$('rs').value=t.s;$('rr').value=t.r;$('vs').textContent=t.s.toFixed(2);$('vr').textContent=Math.round(t.r);$('px').value=Math.round(t.x);$('py').value=Math.round(t.y);$('ro').value=Math.round(t.o*100);$('vo').textContent=Math.round(t.o*100);const fm=S.sel.frames;$('fr').hidden=!fm;if(fm){$('vf').textContent=((t.fr|0)+1)+'/'+fm.length;$('cy').value=S.sel.cyc||0}}
+function addSprite(img){const L=S.layers[S.l],sp={id:S.uid++,img,src:img.src,keys:{}};setKey(sp,S.f,{});L.sprites.push(sp);S.sel=sp;buildTL();render();props();filmSync(true)}
+function loadImg(src,cb){const i=new Image();i.onload=()=>cb(i);i.src=src}
+// рисование и выбор
+let drag=null;
+let cvR;const pos=e=>{const r=drag?cvR:(cvR=cv.getBoundingClientRect());return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+function hit(x,y){for(let li=S.layers.length-1;li>=0;li--){const L=S.layers[li];if(!L.vis)continue;for(let i=L.sprites.length-1;i>=0;i--){const sp=L.sprites[i],t=tf(sp,S.f);if(!t)continue;const a=-t.r*Math.PI/180,dx=x-t.x,dy=y-t.y,u=(dx*Math.cos(a)-dy*Math.sin(a))/t.s,v=(dx*Math.sin(a)+dy*Math.cos(a))/t.s;{const im=spImg(sp,t,S.f);if(Math.abs(u)<=im.width/2&&Math.abs(v)<=im.height/2)return[li,sp]}}}return null}
+cv.onpointerdown=e=>{if(S.play)return;cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);
+ if(S.tool==='select'){const h=hit(x,y);if(h){S.l=h[0];S.sel=h[1];const t=tf(h[1],S.f);drag={sp:h[1],ox:x-t.x,oy:y-t.y}}else S.sel=null;buildTL();render();props();return}
+ const L=S.layers[S.l];if(!L.cells[S.f]){const c=mkC(),h=held(L,S.f);if(h)c.getContext('2d').drawImage(h,0,0);L.cells[S.f]=c;buildTL()}
+ drag={c:L.cells[S.f].getContext('2d'),lx:x,ly:y};stroke(x,y,x,y);render()};
+function stroke(a,b,x,y){const c=drag.c;c.globalCompositeOperation=S.tool==='eraser'?'destination-out':'source-over';c.strokeStyle=$('col').value;c.lineWidth=+$('sz').value;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(a,b);c.lineTo(x+.01,y);c.stroke()}
+cv.onpointermove=e=>{if(!drag)return;const[x,y]=pos(e);if(drag.sp){const had=!!drag.sp.keys[S.f];setKey(drag.sp,S.f,{x:x-drag.ox,y:y-drag.oy});if(!had)buildTL();props()}else{stroke(drag.lx,drag.ly,x,y);drag.lx=x;drag.ly=y}rq()};
+cv.onpointerup=()=>{const m=drag&&drag.sp;drag=null;if(m)filmSync(true)};
+function tool(t,id){S.tool=t;for(const b of['tSel','tBr','tEr'])$(b).classList.toggle('on',b===id);cv.style.cursor=t==='select'?'default':'crosshair';curUpd()}
+$('tSel').onclick=()=>tool('select','tSel');$('tBr').onclick=()=>tool('brush','tBr');$('tEr').onclick=()=>tool('eraser','tEr');
+// свойства
+const upd=p=>{if(S.sel){setKey(S.sel,S.f,p);buildTL();render();props()}};
+$('rs').oninput=e=>upd({s:+e.target.value});$('rr').oninput=e=>upd({r:+e.target.value});$('px').onchange=e=>upd({x:+e.target.value});$('py').onchange=e=>upd({y:+e.target.value});
+$('kf').onclick=()=>upd({});
+$('dk').onclick=()=>{if(S.sel&&Object.keys(S.sel.keys).length>1){delete S.sel.keys[S.f];buildTL();render();props()}};
+$('ds').onclick=()=>{if(!S.sel)return;for(const L of S.layers)L.sprites=L.sprites.filter(s=>s!==S.sel);S.sel=null;buildTL();render();props()};
+// импорт
+$('imp').onclick=()=>$('file').click();
+function files(fs){for(const f of fs){if(!f.type.startsWith('image/'))continue;const r=new FileReader();r.onload=()=>loadImg(r.result,i=>{libAdd({src:r.result,name:f.name.replace(/\.\w+$/,'')});openSlicer(i)});r.readAsDataURL(f)}}
+$('file').onchange=e=>{files(e.target.files);e.target.value=''};
+cv.ondragover=e=>e.preventDefault();cv.ondrop=e=>{e.preventDefault();files(e.dataTransfer.files)};
+$('demo').onclick=()=>{const c=document.createElement('canvas');c.width=c.height=90;const g=c.getContext('2d');g.fillStyle='#1c6e8c';g.beginPath();g.arc(45,45,38,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(32,36,9,0,7);g.arc(58,36,9,0,7);g.fill();g.fillStyle='#222';g.beginPath();g.arc(34,37,4,0,7);g.arc(60,37,4,0,7);g.fill();g.lineWidth=4;g.strokeStyle='#fff';g.beginPath();g.arc(45,52,16,.2,Math.PI-.2);g.stroke();loadImg(c.toDataURL(),i=>{addSprite(i);setKey(S.sel,S.f,{x:100,y:180});render();filmSync(true)})};
+// таймлайн
+$('addF').onclick=()=>filmIns(false);$('delF').onclick=()=>filmDel();
+$('keyF').onclick=()=>{const L=S.layers[S.l];if(!L.cells[S.f]){const c=mkC(),h=held(L,S.f);if(h)c.getContext('2d').drawImage(h,0,0);L.cells[S.f]=c}for(const sp of L.sprites)if(tf(sp,S.f))setKey(sp,S.f,{});buildTL();render()};
+$('clrF').onclick=()=>{const L=S.layers[S.l];L.cells[S.f]=mkC();buildTL();render()};
+$('addL').onclick=()=>{addLayer();buildTL()};$('delL').onclick=()=>{if(S.layers.length>1){S.layers.splice(S.l,1);S.l=Math.max(0,S.l-1);S.sel=null;buildTL();render();props()}};
+$('prev').onclick=()=>go(S.f-1);$('next').onclick=()=>go(S.f+1);
+$('fps').onchange=e=>S.fps=Math.max(1,Math.min(60,+e.target.value||12));
+$('onion').onclick=e=>{S.onion=!S.onion;e.target.classList.toggle('on',S.onion);render()};
+$('loop').onclick=e=>{S.loop=!S.loop;e.target.classList.toggle('on',S.loop)};
+S.ghost=true;$('ghost').onclick=e=>{S.ghost=!S.ghost;e.target.classList.toggle('on',S.ghost);render()};
+function ghosts(){for(const[d,a]of[[-2,.2],[-1,.42],[1,.24]]){const f2=S.f+d;if(f2<0||f2>=S.n)continue;for(const L of S.layers){if(!L.vis)continue;for(const sp of L.sprites){const t=tf(sp,f2);if(!t)continue;const c=tf(sp,S.f);if(c&&Math.abs(c.x-t.x)<.5&&Math.abs(c.y-t.y)<.5&&Math.abs(c.s-t.s)<.01&&Math.abs(c.r-t.r)<.5)continue;const im0=spImg(sp,t,f2),im=CFG.tint?tintImg(im0,d<0?CFG.past:CFG.next):im0;cx.save();cx.globalAlpha=Math.min(1,a*CFG.op)*t.o;cx.translate(t.x,t.y);cx.rotate(t.r*Math.PI/180);cx.scale(t.s*t.fx,t.s);cx.drawImage(im,-im.width/2,-im.height/2);cx.restore()}}}}
+let timer=null;
+function play(){S.play=!S.play;$('play').textContent=tr(S.play?'■ Стоп':'▶ Играть');clearTimeout(timer);if(S.play){const step=()=>{if(S.f>=S.n-1){if(!S.loop){play();return}S.f=0}else S.f++;tlMark();render();timer=setTimeout(step,1000/S.fps)};step()}else{buildTL();render();props()}}
+$('play').onclick=play;
+// экспорт / сохранение
+const dl=(u,n)=>{const a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove()};
+$('sheet').onclick=()=>{const cols=Math.min(S.n,8),rows=Math.ceil(S.n/cols),c=document.createElement('canvas');c.width=cols*W;c.height=rows*H;const g=c.getContext('2d');for(let i=0;i<S.n;i++){g.save();g.translate(i%cols*W,Math.floor(i/cols)*H);g.beginPath();g.rect(0,0,W,H);g.clip();drawFrame(g,i);g.restore()}c.toBlob(b=>dl(URL.createObjectURL(b),'spritesheet.png'))};
+$('save').onclick=()=>{const d={n:S.n,fps:S.fps,layers:S.layers.map(L=>({name:L.name,vis:L.vis,cells:Object.fromEntries(Object.entries(L.cells).map(([k,c])=>[k,c.toDataURL()])),sprites:L.sprites.map(s=>({src:s.src,keys:s.keys,cyc:s.cyc,frames:s.frames?s.frames.map(i=>i.src):null}))}))};dl(URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'})),'animation.json')};
+$('load').onclick=()=>$('lf').click();
+$('lf').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());S.n=d.n;S.fps=d.fps;$('fps').value=d.fps;S.layers=[];S.sel=null;S.f=0;S.l=0;
+ for(const o of d.layers){const L={name:o.name,vis:o.vis,cells:{},sprites:[]};for(const[k,u]of Object.entries(o.cells)){const c=mkC();L.cells[k]=c;loadImg(u,i=>{c.getContext('2d').drawImage(i,0,0);render();filmSync(true)})}
+  for(const s of o.sprites){const sp={id:S.uid++,src:s.src,keys:s.keys,cyc:s.cyc,img:new Image()},ld=()=>{render();filmSync(true)};if(s.frames){sp.frames=s.frames.map(u=>{const i=new Image();i.onload=ld;i.src=u;return i});sp.img=sp.frames[0];sp.src=s.frames[0]}else{sp.img.onload=ld;sp.img.src=s.src}L.sprites.push(sp)}S.layers.push(L)}
+ buildTL();render();props()}catch{alert('Не удалось открыть файл: нужен JSON, сохранённый в этом редакторе.')}e.target.value=''};
+// кинолента кадров
+const film=$('film');
+function thumb(i){const c=film.children[i]&&film.children[i].firstChild;if(!c)return;const g=c.getContext('2d');g.fillStyle=CFG.bg;g.fillRect(0,0,160,90);g.save();g.scale(160/W,160/W);drawFrame(g,i);g.restore()}
+function filmSync(force){if(force||film.children.length!==S.n){film.innerHTML='';for(let i=0;i<S.n;i++){const d=document.createElement('div');d.className='th';d.title='Кадр '+(i+1);d.innerHTML='<canvas width="160" height="90"></canvas><i>'+(i+1)+'</i>';d.onclick=()=>go(i);film.appendChild(d);thumb(i)}}
+ [...film.children].forEach((d,i)=>d.classList.toggle('on',i===S.f));const a=film.children[S.f];if(a)a.scrollIntoView({inline:'nearest',block:'nearest'});spList()}
+// фиксируем показываемый рисунок в кадре, чтобы кадры были независимыми
+function ens(L,f){if(f<S.n&&!L.cells[f]){const h=held(L,f);if(h){const c=mkC();c.getContext('2d').drawImage(h,0,0);L.cells[f]=c}}}
+function remap(fn){for(const L of S.layers){const nc={};for(const[k,c]of Object.entries(L.cells)){const j=fn(+k);if(j!==null)nc[j]=c}L.cells=nc;for(const sp of L.sprites){const nk={};for(const[k,v]of Object.entries(sp.keys)){const j=fn(+k);if(j!==null)nk[j]=v}sp.keys=nk}L.sprites=L.sprites.filter(s=>Object.keys(s.keys).length)}}
+function filmDone(){buildTL();filmSync(true);render();props()}
+function filmIns(dup){if(S.play)return;const at=S.f+1,vals=new Map(),src=S.layers.map(L=>dup?held(L,S.f):null);
+ for(const L of S.layers){ens(L,at);if(dup)for(const sp of L.sprites){const t=tf(sp,S.f);if(t)vals.set(sp,{...t})}}
+ S.n++;remap(k=>k>=at?k+1:k);
+ S.layers.forEach((L,i)=>{const c=mkC();if(src[i])c.getContext('2d').drawImage(src[i],0,0);L.cells[at]=c;for(const sp of L.sprites)if(vals.has(sp))sp.keys[at]=vals.get(sp)});
+ S.f=at;filmDone()}
+function filmDel(){if(S.play||S.n<2)return;const f=S.f;
+ for(const L of S.layers){ens(L,f+1);for(const sp of L.sprites)if(sp.keys[f]&&!sp.keys[f+1]&&f+1<S.n)sp.keys[f+1]=sp.keys[f]}
+ remap(k=>k===f?null:k>f?k-1:k);S.n--;S.f=Math.min(f,S.n-1);filmDone()}
+function filmMove(d){if(S.play)return;const a=S.f,b=a+d;if(b<0||b>=S.n)return;const lo=Math.min(a,b);
+ for(const L of S.layers){ens(L,lo);ens(L,lo+1);ens(L,lo+2)}
+ remap(k=>k===a?b:k===b?a:k);S.f=b;filmDone()}
+$('fNew').onclick=()=>filmIns(false);$('fDup').onclick=()=>filmIns(true);$('fDel').onclick=()=>filmDel();$('fL').onclick=()=>filmMove(-1);$('fR').onclick=()=>filmMove(1);
+['rs','rr','px','py'].forEach(i=>$(i).addEventListener('change',()=>filmSync(true)));['kf','dk','ds'].forEach(i=>$(i).addEventListener('click',()=>filmSync(true)));
+// клавиши спрайта
+const HOLD={KeyA:['r',-1],KeyD:['r',1],KeyI:['o',.01],KeyY:['o',-.01]},hd=new Set();let hr=0;
+function holdStep(){const sp=S.sel,t=sp&&tf(sp,S.f);if(!t||S.play)return;const p={};for(const c of hd){const[k,d]=HOLD[c];p[k]=(p[k]!==undefined?p[k]:t[k])+d}if(p.o!==undefined)p.o=Math.max(0,Math.min(1,p.o));const had=!!sp.keys[S.f];setKey(sp,S.f,p);if(!had)buildTL();render();props()}
+function holdLoop(){hr=0;if(!hd.size)return;holdStep();hr=requestAnimationFrame(holdLoop)}
+function spFlip(){const sp=S.sel,t=sp&&tf(sp,S.f);if(!t)return;setKey(sp,S.f,{fx:-t.fx});filmDone()}
+function spFrame(d){const sp=S.sel,t=sp&&tf(sp,S.f);if(!t||!sp.frames)return;const n=sp.frames.length;setKey(sp,S.f,{fr:(((t.fr|0)+d)%n+n)%n});filmDone()}
+function layerMove(d){const sp=S.sel,cur=sp?S.layers.findIndex(L=>L.sprites.includes(sp)):S.l,to=cur+d;if(cur<0||to<0||to>=S.layers.length)return;if(sp){S.layers[cur].sprites=S.layers[cur].sprites.filter(s=>s!==sp);S.layers[to].sprites.push(sp)}S.l=to;filmDone()}
+function hk(e){const c=e.code;if(HOLD[c]){if(!e.repeat){hd.add(c);holdStep();if(!hr)hr=requestAnimationFrame(holdLoop)}return true}
+ if(c==='KeyF'){spFlip();return true}if(c==='KeyV'){spFrame(-1);return true}if(c==='KeyB'){spFrame(1);return true}if(c==='KeyZ'){layerMove(-1);return true}if(c==='KeyX'){layerMove(1);return true}return false}
+addEventListener('keyup',e=>{if(hd.delete(e.code)&&!hd.size)filmSync(true)});addEventListener('blur',()=>hd.clear());
+$('ro').oninput=e=>upd({o:+e.target.value/100});$('ro').addEventListener('change',()=>filmSync(true));$('fl').onclick=spFlip;$('fp').onclick=()=>spFrame(-1);$('fn').onclick=()=>spFrame(1);$('cy').onchange=e=>{if(S.sel){S.sel.cyc=Math.max(0,+e.target.value|0);render();filmSync(true)}};
+function slFrames(){const R=SL.rects.filter(r=>r.on);if(!R.length)return;const{img}=SL,mw=Math.max(...R.map(r=>r.w)),mh=Math.max(...R.map(r=>r.h));
+ const ims=R.map(r=>{const c=document.createElement('canvas');c.width=mw;c.height=mh;c.getContext('2d').drawImage(img,r.x,r.y,r.w,r.h,(mw-r.w)/2,(mh-r.h)/2,r.w,r.h);const i=new Image();i.src=c.toDataURL();return i});
+ Promise.all(ims.map(i=>new Promise(r=>{i.onload=r}))).then(()=>{const sp={id:S.uid++,img:ims[0],src:ims[0].src,frames:ims,keys:{}};setKey(sp,S.f,{s:Math.min(1,160/Math.max(mw,mh))});S.layers[S.l].sprites.push(sp);S.sel=sp;libAdd({src:sp.src,frames:ims.map(i=>i.src),name:tr('Анимация')});filmDone()});slClose()}
+$('sFr').onclick=slFrames;
+// настройки
+const CFG={pos:'bottom',tw:96,show:true};
+try{Object.assign(CFG,JSON.parse(localStorage.getItem('sa-cfg')||'{}'))}catch(e){}
+function applyCfg(){document.body.dataset.film=CFG.pos;document.documentElement.style.setProperty('--tw',CFG.tw+'px');$('fs').hidden=!CFG.show;document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===CFG.pos));$('szT').value=CFG.tw;$('shF').checked=CFG.show;try{localStorage.setItem('sa-cfg',JSON.stringify(CFG))}catch(e){}}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{CFG.pos=b.dataset.p;applyCfg()});
+$('szT').oninput=e=>{CFG.tw=+e.target.value;applyCfg()};$('shF').onchange=e=>{CFG.show=e.target.checked;applyCfg()};
+$('cfgB').onclick=()=>{$('set').hidden=!$('set').hidden};
+addEventListener('pointerdown',e=>{if(!$('set').hidden&&!e.target.closest('#set')&&e.target!==$('cfgB'))$('set').hidden=true});
+// боковая панель
+for(const[k,v]of Object.entries({lang:'ru',theme:'auto',ac:'',bg:'#ffffff',shape:'ring',cc:'#d2461f',cimg:'',past:'#2f80ed',next:'#27ae60',mix:.7,op:1,tint:true,path:false,grid:false,gs:40}))if(CFG[k]===undefined)CFG[k]=v;
+const dw=$('dw');let spSig='';
+function dwTop(){dw.style.top=document.querySelector('header').getBoundingClientRect().bottom+'px'}
+function dwToggle(v){dwTop();dw.classList.toggle('open',v===undefined?!dw.classList.contains('open'):v);$('dwb').textContent=dw.classList.contains('open')?'‹':'›';spList(true)}
+$('dwb').onclick=()=>dwToggle();$('cfgB').onclick=()=>dwToggle();addEventListener('resize',()=>{dwTop();curUpd()});addEventListener('keydown',e=>{if(e.key==='Escape')dwToggle(false)});
+document.querySelectorAll('.dt [data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.dt [data-t]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.db').forEach(d=>d.hidden=d.id!=='t-'+b.dataset.t);spList(true)});
+function applyCfg(){const R=document.documentElement;document.body.dataset.film=CFG.pos;R.style.setProperty('--tw',CFG.tw+'px');$('fs').hidden=!CFG.show;if(CFG.theme==='auto')delete R.dataset.theme;else R.dataset.theme=CFG.theme;if(CFG.ac)R.style.setProperty('--ac',CFG.ac);R.style.setProperty('--bp',(CFG.bp??5)+'px');R.style.setProperty('--br',(CFG.br??5)+'px');
+ const mk=(s,a,v)=>document.querySelectorAll(s).forEach(b=>b.classList.toggle('on',b.dataset[a]===v));mk('[data-p]','p',CFG.pos);mk('[data-c]','c',CFG.shape);mk('[data-th]','th',CFG.theme);mk('[data-l]','l',CFG.lang);
+ $('szT').value=CFG.tw;$('shF').checked=CFG.show;$('pth').checked=CFG.path;$('grd').checked=CFG.grid;$('gs').value=CFG.gs;$('cc').value=CFG.cc;$('gp').value=CFG.past;$('gn').value=CFG.next;$('go').value=Math.round(CFG.op*100);$('ac').value=CFG.ac||'#1c6e8c';$('bg').value=CFG.bg;$('bp').value=CFG.bp??5;$('br').value=CFG.br??5;
+ try{localStorage.setItem('sa-cfg',JSON.stringify(CFG))}catch(e){}curUpd();render()}
+const on=(id,k,f)=>$(id).oninput=e=>{CFG[k]=f(e.target);applyCfg()};
+on('cc','cc',t=>t.value);on('gp','past',t=>{CFG.tint=true;return t.value});on('gn','next',t=>{CFG.tint=true;return t.value});on('go','op',t=>t.value/100);on('ac','ac',t=>t.value);on('gs','gs',t=>+t.value);
+$('bg').oninput=e=>{CFG.bg=e.target.value;applyCfg();filmSync(true)};$('pth').onchange=e=>{CFG.path=e.target.checked;applyCfg()};$('grd').onchange=e=>{CFG.grid=e.target.checked;applyCfg()};
+const bd=(s,a,k)=>document.querySelectorAll(s).forEach(b=>b.onclick=()=>{CFG[k]=b.dataset[a];applyCfg()});bd('[data-c]','c','shape');bd('[data-th]','th','theme');
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{Object.assign(CFG,{classic:{past:'#2f80ed',next:'#27ae60',tint:true},plain:{tint:false},warm:{past:'#e67e22',next:'#e84393',tint:true}}[b.dataset.g]);applyCfg()});
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{CFG.lang=b.dataset.l;applyCfg();applyLang()});
+// тени с цветом
+const TC=document.createElement('canvas'),tg=TC.getContext('2d');
+function tintImg(im,col){TC.width=im.width||1;TC.height=im.height||1;tg.drawImage(im,0,0);tg.globalCompositeOperation='source-atop';tg.globalAlpha=CFG.mix;tg.fillStyle=col;tg.fillRect(0,0,TC.width,TC.height);return TC}
+// сетка и траектория
+function overlays(){if(S.play)return;if(CFG.grid){cx.save();cx.strokeStyle='rgba(120,120,120,.35)';cx.lineWidth=1;cx.beginPath();for(let x=CFG.gs;x<W;x+=CFG.gs){cx.moveTo(x+.5,0);cx.lineTo(x+.5,H)}for(let y=CFG.gs;y<H;y+=CFG.gs){cx.moveTo(0,y+.5);cx.lineTo(W,y+.5)}cx.stroke();cx.restore()}
+ if(CFG.path&&S.sel){const P=[];for(let i=0;i<S.n;i++){const t=tf(S.sel,i);if(t)P.push([i,t])}if(P.length>1){cx.save();cx.strokeStyle='#d2461f';cx.lineWidth=1.5;cx.setLineDash([4,3]);cx.beginPath();P.forEach(([i,t],j)=>j?cx.lineTo(t.x,t.y):cx.moveTo(t.x,t.y));cx.stroke();cx.setLineDash([]);for(const[i,t]of P){const k=!!S.sel.keys[i];cx.fillStyle=k?'#d2461f':'#fff';cx.beginPath();cx.arc(t.x,t.y,k?4:2.5,0,7);cx.fill();cx.stroke()}cx.restore()}}}
+// курсор кисти
+function curUpd(){const c=$('cur'),k=CFG.shape,on=k!=='native';cv.classList.toggle('nocur',on);if(!on){c.style.display='none';return}
+ const sc=cv.getBoundingClientRect().width/W,col=CFG.cc,st=c.style;st.border='0';st.borderRadius='0';st.boxShadow='none';st.background='none';
+ if(k==='ring'){st.width=st.height=(S.tool==='select'?14:Math.max(8,+$('sz').value*sc))+'px';st.border='2px solid '+col;st.borderRadius='50%';st.boxShadow='0 0 0 1px rgba(0,0,0,.45)'}
+ else if(k==='cross'){st.width=st.height='22px';st.background=`linear-gradient(${col},${col}) center/2px 100% no-repeat,linear-gradient(${col},${col}) center/100% 2px no-repeat`}
+ else{st.width=st.height='32px';st.imageRendering='pixelated';st.background=CFG.cimg?`url(${CFG.cimg}) center/contain no-repeat`:'none'}}
+cv.addEventListener('pointermove',e=>{if(!cv.classList.contains('nocur'))return;const c=$('cur');c.style.display='block';c.style.left=e.clientX+'px';c.style.top=e.clientY+'px'});cv.addEventListener('pointerleave',()=>$('cur').style.display='none');$('sz').addEventListener('input',curUpd);
+const cp=$('cpx'),cg=cp.getContext('2d');let pe=false,pd=false;
+function cpLoad(){if(CFG.cimg){const i=new Image();i.onload=()=>{cg.clearRect(0,0,16,16);cg.drawImage(i,0,0,16,16)};i.src=CFG.cimg}}
+const cpPaint=e=>{const r=cp.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*16),y=Math.floor((e.clientY-r.top)/r.height*16);if(pe)cg.clearRect(x,y,1,1);else{cg.fillStyle=$('pc').value;cg.fillRect(x,y,1,1)}};
+cp.onpointerdown=e=>{pd=true;cp.setPointerCapture(e.pointerId);cpPaint(e)};cp.onpointermove=e=>{if(pd)cpPaint(e)};cp.onpointerup=()=>{pd=false};
+$('pe').onclick=e=>{pe=!pe;e.target.classList.toggle('on',pe)};$('pk').onclick=()=>cg.clearRect(0,0,16,16);$('pa').onclick=()=>{CFG.cimg=cp.toDataURL();CFG.shape='custom';applyCfg()};
+// список спрайтов
+function spList(force){if($('t-p').hidden||!dw.classList.contains('open'))return;if(force)libList();const sig=S.layers.map(L=>L.sprites.map(s=>s.id).join(',')).join('|')+'#'+(S.sel?S.sel.id:'')+CFG.lang;if(!force&&sig===spSig)return;spSig=sig;const box=$('spl');box.innerHTML='';let n=0;
+ S.layers.forEach((L,li)=>L.sprites.forEach(sp=>{n++;const r=document.createElement('div');r.className='sr'+(sp===S.sel?' on':'');r.innerHTML=`<img src="${sp.src}"><span>${tr('Спрайт')} ${sp.id} · ${lname(L.name)}</span><button title="${tr('Дублировать')}">⧉</button><button title="${tr('Удалить')}">✕</button>`;
+  r.onclick=()=>{S.sel=sp;S.l=li;buildTL();render();props()};const[b1,b2]=r.querySelectorAll('button');b1.onclick=e=>{e.stopPropagation();dupSprite(sp,L)};b2.onclick=e=>{e.stopPropagation();for(const l of S.layers)l.sprites=l.sprites.filter(s=>s!==sp);if(S.sel===sp)S.sel=null;filmDone();spList(true)};box.appendChild(r)}));
+ if(!n)box.innerHTML='<p style="color:var(--mu)">'+tr('Спрайтов пока нет. Импортируйте картинку.')+'</p>'}
+function dupSprite(sp,L){const k=JSON.parse(JSON.stringify(sp.keys));for(const f in k){k[f].x=(k[f].x??W/2)+24;k[f].y=(k[f].y??H/2)+24}const c={id:S.uid++,img:sp.img,src:sp.src,frames:sp.frames,cyc:sp.cyc,keys:k};L.sprites.push(c);S.sel=c;filmDone();spList(true)}
+// язык
+const EN={'Спрайт-аниматор':'Sprite Animator','Выбор':'Select','Кисть':'Brush','Ластик':'Eraser','Импорт спрайтов':'Import sprites','Тест-спрайт':'Test sprite','Экспорт PNG-листа':'Export PNG sheet','Сохранить':'Save','Открыть':'Open','⚙ Настройки':'⚙ Settings','Свойства спрайта':'Sprite properties','Выберите спрайт инструментом «Выбор». Перетащите его на другом кадре, и между ключами пройдёт твин.':'Pick a sprite with Select. Drag it on another frame and it tweens between keys.','Клавиши: Пробел — новый кадр (Shift — копия), P — играть, A/D — поворот (можно зажать), F — отразить, V/B — кадр спрайта, Z/X — слой ниже/выше, Ш/Н — прозрачность ±1%, 1/2/3 — выбор/кисть/ластик.':'Keys: Space new frame (Shift copy), P play, A/D rotate (hold), F flip, V/B sprite frame, Z/X layer down/up, Ш/Н opacity ±1%, 1/2/3 select/brush/eraser.','Масштаб':'Scale','Поворот':'Rotation','Прозрачность':'Opacity','Кадр спрайта':'Sprite frame','Авто-цикл: менять кадр каждые N кадров (0 = выкл)':'Auto-cycle: change sprite frame every N frames (0 = off)','Отразить (F)':'Flip (F)','Вырезать части…':'Cut parts…','Ключ здесь':'Key here','Удалить ключ':'Delete key','Удалить спрайт':'Delete sprite','▶ Играть':'▶ Play','■ Стоп':'■ Stop','Калька':'Onion','Тени':'Ghosts','Цикл':'Loop','+ Кадр':'+ Frame','− Кадр':'− Frame','Ключевой кадр':'Keyframe','Очистить кадр':'Clear frame','+ Слой':'+ Layer','− Слой':'− Layer','Слои':'Layers','Кадры':'Frames','+ Новый кадр':'+ New frame','Копия кадра':'Copy frame','Удалить кадр':'Delete frame','← Влево':'← Left','Вправо →':'Right →','Нарезка спрайтов':'Slice sprites','Авто':'Auto','Сетка':'Grid','Вручную':'Manual','Слияние, px':'Merge, px','Колонок':'Columns','Строк':'Rows','Выбрать все':'Select all','Снять все':'Clear all','Добавить целиком':'Add whole','Один спрайт из кадров':'One sprite from frames','Добавить выбранные':'Add selected','Отмена':'Cancel','Кадр':'Frame','с':'s','Настройки':'Settings','Спрайты':'Sprites','Язык':'Language','Интерфейс':'Interface','Положение кадров':'Frames position','Снизу':'Bottom','Сверху':'Top','Слева':'Left','Справа':'Right','Размер миниатюр':'Thumbnail size','Показывать киноленту кадров':'Show frame strip','Для аниматора':'For animators','Траектория выбранного спрайта':'Selected sprite motion path','Сетка на сцене':'Stage grid','Курсор кисти':'Brush cursor','Кружок':'Ring','Крестик':'Cross','Свой':'Custom','Системный':'System','Цвет курсора':'Cursor color','Нарисовать свой курсор (16×16)':'Draw your cursor (16×16)','Стереть':'Erase','Очистить':'Clear','Применить':'Apply','Тени соседних кадров':'Neighbor-frame ghosts','Классика':'Classic','Без цвета':'No tint','Тёплые':'Warm','Цвет прошлого / будущего':'Past / future color','Яркость теней':'Ghost opacity','Акцент / фон сцены':'Accent / stage background','Тема':'Theme','Светлая':'Light','Тёмная':'Dark','Спрайт':'Sprite','Дублировать':'Duplicate','Удалить':'Delete','Спрайтов пока нет. Импортируйте картинку.':'No sprites yet. Import an image.'};
+const tr=s=>CFG.lang==='en'&&EN[s]||s,lname=n=>CFG.lang==='en'?n.replace(/^Слой/,'Layer').replace('Фон','Background').replace('Персонаж','Character'):n,txm=new WeakMap();
+function applyLang(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(/^(SCRIPT|STYLE)$/.test(n.parentNode.tagName))continue;if(!txm.has(n))txm.set(n,n.nodeValue);const o=txm.get(n),m=o.match(/^(\s*)([\s\S]*?)(\s*)$/);n.nodeValue=m[1]+((CFG.lang==='en'&&EN[m[2]])||m[2])+m[3]}$('play').textContent=tr(S.play?'■ Стоп':'▶ Играть');buildTL();render();spList(true)}
+applyCfg();
+// библиотека спрайтов (IndexedDB, хранится навсегда)
+const LIB={folders:['Общее'],items:[],cur:'Общее'};
+let _db;function idb(){return _db||(_db=new Promise((ok,no)=>{const r=indexedDB.open('sa',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
+let lst=0;function libSave(){clearTimeout(lst);lst=setTimeout(async()=>{try{(await idb()).transaction('kv','readwrite').objectStore('kv').put(JSON.stringify(LIB),'lib')}catch(e){}},400)}
+async function libLoad(){try{const q=(await idb()).transaction('kv').objectStore('kv').get('lib');q.onsuccess=()=>{try{if(q.result)Object.assign(LIB,JSON.parse(q.result))}catch(e){}libList()}}catch(e){}}
+function libAdd(it){if(LIB.items.some(x=>x.src===it.src))return;it.id=Date.now()+Math.random();it.folder=LIB.cur==='*'?LIB.folders[0]:LIB.cur;LIB.items.push(it);libSave();libList()}
+function placeItem(it){const ss=it.frames||[it.src];Promise.all(ss.map(s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s}))).then(ims=>{const sp={id:S.uid++,img:ims[0],src:ss[0],keys:{}};if(it.frames){sp.frames=ims;sp.cyc=it.cyc}setKey(sp,S.f,{s:Math.min(1,160/Math.max(ims[0].width,ims[0].height))});S.layers[S.l].sprites.push(sp);S.sel=sp;filmDone();spList(true)})}
+let lrq=0;function libList(){cancelAnimationFrame(lrq);lrq=requestAnimationFrame(libDraw)}
+function libDraw(){if($('t-p').hidden||!dw.classList.contains('open'))return;const b=$('lib');b.innerHTML='';const fr=document.createElement('div');fr.className='pr';
+ const chip=(n,t)=>{const c=document.createElement('button');c.textContent=t;c.className=LIB.cur===n?'on':'';c.onclick=()=>{LIB.cur=n;libSave();libList()};if(n!=='*'){c.ondragover=e=>e.preventDefault();c.ondrop=e=>{e.preventDefault();const it=LIB.items.find(x=>String(x.id)===e.dataTransfer.getData('text'));if(it){it.folder=n;libSave();libList()}}}return c};
+ fr.appendChild(chip('*',tr('Все')));LIB.folders.forEach(f=>fr.appendChild(chip(f,f)));b.appendChild(fr);
+ const g=document.createElement('div');g.className='lg';
+ LIB.items.filter(i=>LIB.cur==='*'||i.folder===LIB.cur).forEach(it=>{const d=document.createElement('div');d.className='li';d.draggable=true;d.title=it.name||'';d.innerHTML=`<img loading="lazy" decoding="async" src="${it.src}"><button>✂</button><button>✕</button>`;d.ondragstart=e=>e.dataTransfer.setData('text',String(it.id));d.onclick=()=>placeItem(it);const[c1,c2]=d.querySelectorAll('button');c1.onclick=e=>{e.stopPropagation();loadImg(it.src,i=>openSlicer(i))};c2.onclick=e=>{e.stopPropagation();LIB.items=LIB.items.filter(x=>x!==it);libSave();libList()};g.appendChild(d)});b.appendChild(g)}
+$('fadd').onclick=()=>{const v=$('fname').value.trim();if(v&&!LIB.folders.includes(v)){LIB.folders.push(v);LIB.cur=v;$('fname').value='';libSave();libList()}};
+$('fren').onclick=()=>{const v=$('fname').value.trim(),o=LIB.cur;if(v&&o!=='*'&&!LIB.folders.includes(v)){LIB.items.forEach(i=>{if(i.folder===o)i.folder=v});LIB.folders[LIB.folders.indexOf(o)]=v;LIB.cur=v;$('fname').value='';libSave();libList()}};
+$('fdel').onclick=()=>{const o=LIB.cur,to=LIB.folders.find(f=>f!==o);if(o==='*'||!to)return;LIB.items.forEach(i=>{if(i.folder===o)i.folder=to});LIB.folders=LIB.folders.filter(f=>f!==o);LIB.cur='*';libSave();libList()};
+// настраиваемые клавиши и кнопки
+const KD={tSel:'Digit1',tBr:'Digit2',tEr:'Digit3',new:'Space',play:'KeyP',rotL:'KeyA',rotR:'KeyD',opUp:'KeyI',opDn:'KeyY',flip:'KeyF',frP:'KeyV',frN:'KeyB',layD:'KeyZ',layU:'KeyX'};
+const KL={tSel:'Выбор',tBr:'Кисть',tEr:'Ластик',new:'Новый кадр',play:'Играть',rotL:'Поворот влево',rotR:'Поворот вправо',opUp:'Прозрачность +',opDn:'Прозрачность −',flip:'Отразить',frP:'Кадр спрайта −',frN:'Кадр спрайта +',layD:'Слой ниже',layU:'Слой выше'};
+const KEY={...KD,...(CFG.keys||{})};let REB=null;
+Object.assign(EN,{'Библиотека (сохраняется навсегда)':'Library (saved permanently)','На сцене':'On stage','Все':'All','+ Отсек':'+ Folder','Переименовать':'Rename','Удалить отсек':'Delete folder','Горячие клавиши (клик — назначить)':'Hotkeys (click to assign)','Сбросить клавиши':'Reset keys','Размер кнопок':'Button size','Скругление кнопок':'Button roundness','Новый кадр':'New frame','Играть':'Play','Поворот влево':'Rotate left','Поворот вправо':'Rotate right','Прозрачность +':'Opacity +','Прозрачность −':'Opacity −','Отразить':'Flip','Кадр спрайта −':'Sprite frame −','Кадр спрайта +':'Sprite frame +','Слой ниже':'Layer down','Слой выше':'Layer up'});
+function rebuildHold(){for(const k in HOLD)delete HOLD[k];HOLD[KEY.rotL]=['r',-1];HOLD[KEY.rotR]=['r',1];HOLD[KEY.opUp]=['o',.01];HOLD[KEY.opDn]=['o',-.01]}rebuildHold();
+function act(e){const a=Object.keys(KEY).find(k=>KEY[k]===e.code);if(!a)return false;
+ if(HOLD[e.code])hk(e);else if(a==='tSel')$('tSel').click();else if(a==='tBr')$('tBr').click();else if(a==='tEr')$('tEr').click();else if(a==='play')play();else if(a==='new'){document.activeElement.blur();filmIns(e.shiftKey)}else if(a==='flip')spFlip();else if(a==='frP')spFrame(-1);else if(a==='frN')spFrame(1);else if(a==='layD')layerMove(-1);else if(a==='layU')layerMove(1);return true}
+function kbList(){const b=$('kb');b.innerHTML='';for(const a in KD){const r=document.createElement('div');r.className='pr';r.style.cssText='justify-content:space-between;margin:3px 0';r.innerHTML=`<span>${tr(KL[a])}</span>`;const t=document.createElement('button');t.textContent=KEY[a].replace(/^(Key|Digit)/,'');t.onclick=()=>{t.textContent='…';REB=a};r.appendChild(t);b.appendChild(r)}}
+addEventListener('keydown',e=>{if(!REB)return;e.preventDefault();e.stopImmediatePropagation();if(e.code!=='Escape'){const o=KEY[REB],x=Object.keys(KEY).find(k=>KEY[k]===e.code);if(x&&x!==REB)KEY[x]=o;KEY[REB]=e.code;CFG.keys={...KEY}}REB=null;rebuildHold();applyCfg();kbList()},true);
+$('kreset').onclick=()=>{Object.assign(KEY,KD);CFG.keys={...KEY};rebuildHold();applyCfg();kbList()};
+$('bp').oninput=e=>{CFG.bp=+e.target.value;applyCfg()};$('br').oninput=e=>{CFG.br=+e.target.value;applyCfg()};
+document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{kbList();libList()}));
+// оптимизация: один перерисовка на кадр экрана, отложенные миниатюры, лёгкий таймлайн, кэш теней
+function rq(){if(!window._r)window._r=requestAnimationFrame(()=>{window._r=0;render()})}
+function thq(){(window._p||(window._p=new Set())).add(S.f);clearTimeout(window._t);window._t=setTimeout(()=>{window._p.forEach(i=>thumb(i));window._p.clear()},120)}
+function tlMark(){const g=$('grid');g.querySelectorAll('.c.p').forEach(c=>c.classList.remove('p'));for(const r of g.children){const c=r.children[S.f+1];if(c)c.classList.add('p')}const o=film.querySelector('.on');if(o)o.classList.remove('on');const a=film.children[S.f];if(a){a.classList.add('on');a.scrollIntoView({inline:'nearest',block:'nearest'})}}
+function buildTL(){let h='<div class="row"><div class="nm" style="cursor:default;color:var(--mu)">'+tr('Слои')+'</div>';
+ for(let i=0;i<S.n;i++)h+=`<div class="c h${i===S.f?' p':''}" data-f="${i}">${(i+1)%5===0||i===0?i+1:''}</div>`;h+='</div>';
+ for(let li=S.layers.length-1;li>=0;li--){const L=S.layers[li],ks=new Set();for(const sp of L.sprites)for(const k in sp.keys)ks.add(+k);
+  h+=`<div class="row"><div class="nm${li===S.l?' cur':''}" data-ly="${li}"><span data-v="${li}">${L.vis?'●':'○'}</span>${lname(L.name).replace(/</g,'&lt;')}</div>`;
+  let hd2=false;for(let i=0;i<S.n;i++){const own=!!L.cells[i];if(own)hd2=true;const q=ks.has(i);h+=`<div class="c${i===S.f?' p':''}${own?' f':''}${hd2&&!own?' d':''}${q?' q':''}" data-f="${i}" data-ly="${li}">${own?'●':q?'◆':''}</div>`}h+='</div>'}
+ $('grid').innerHTML=h;filmSync()}
+$('grid').onclick=e=>{const t=e.target,v=t.closest('[data-v]');if(v){const L=S.layers[+v.dataset.v];L.vis=!L.vis;buildTL();render();return}const c=t.closest('.c[data-f]');if(c){if(c.dataset.ly!==undefined)S.l=+c.dataset.ly;go(+c.dataset.f);return}const n=t.closest('.nm[data-ly]');if(n){S.l=+n.dataset.ly;buildTL()}};
+$('grid').ondblclick=e=>{const n=e.target.closest('.nm[data-ly]');if(!n)return;const L=S.layers[+n.dataset.ly],v=prompt('Имя слоя',L.name);if(v){L.name=v;buildTL()}};
+function tintImg(im,col){if(!im.width)return im;const k=col+CFG.mix,m=im._t||(im._t={});if(m[k])return m[k];if(Object.keys(m).length>5)for(const x in m)delete m[x];const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=CFG.mix;g.fillStyle=col;g.fillRect(0,0,c.width,c.height);return m[k]=c}
+// нарезка спрайтов
+const slc=$('slc'),sg=slc.getContext('2d');let SL=null,slQ=[],sd=null;
+function openSlicer(img){if(SL){slQ.push(img);return}SL={img,rects:[],sc:1};$('slm').hidden=false;SL.sc=Math.min((Math.min(innerWidth-60,1000))/img.width,(innerHeight-190)/img.height,4);slc.width=Math.round(img.width*SL.sc);slc.height=Math.round(img.height*SL.sc);setMode('auto')}
+function slClose(){$('slm').hidden=true;SL=null;if(slQ.length)openSlicer(slQ.shift())}
+function setMode(m){[['mA','auto'],['mG','grid'],['mM','manual']].forEach(([i,k])=>$(i).classList.toggle('on',k===m));$('gA').hidden=m!=='auto';$('gG').hidden=m!=='grid';if(m==='auto')autoSlice();else if(m==='grid')gridSlice();else SL.rects=[];slDraw()}
+function gridSlice(){const{img}=SL,c=Math.max(1,+$('gc').value||1),r=Math.max(1,+$('gr').value||1),cw=img.width/c,ch=img.height/r;SL.rects=[];for(let j=0;j<r;j++)for(let i=0;i<c;i++)SL.rects.push({x:Math.round(i*cw),y:Math.round(j*ch),w:Math.round(cw),h:Math.round(ch),on:true})}
+function autoSlice(){const{img}=SL,w=img.width,h=img.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);const d=g.getImageData(0,0,w,h).data;let al=false;for(let i=3;i<d.length;i+=4)if(d[i]<250){al=true;break}
+ const fg=new Uint8Array(w*h);for(let i=0;i<w*h;i++){const o=i*4;fg[i]=al?d[o+3]>16:(Math.abs(d[o]-d[0])+Math.abs(d[o+1]-d[1])+Math.abs(d[o+2]-d[2])>48)}
+ const lab=new Uint8Array(w*h),st=new Int32Array(w*h);let R=[];
+ for(let s=0;s<w*h;s++){if(!fg[s]||lab[s])continue;let sp=0,x0=w,y0=h,x1=0,y1=0,n=0;st[sp++]=s;lab[s]=1;
+  while(sp){const p=st[--sp],x=p%w,y=(p-x)/w;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const q=ny*w+nx;if(fg[q]&&!lab[q]){lab[q]=1;st[sp++]=q}}}
+  if(n>=8)R.push({x:x0,y:y0,w:x1-x0+1,h:y1-y0+1,on:true})}
+ const gp=+$('gap').value||0;let ch=true;while(ch){ch=false;for(let i=0;i<R.length&&!ch;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(a.x<=b.x+b.w+gp&&b.x<=a.x+a.w+gp&&a.y<=b.y+b.h+gp&&b.y<=a.y+a.h+gp){const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y);a.w=Math.max(a.x+a.w,b.x+b.w)-x;a.h=Math.max(a.y+a.h,b.y+b.h)-y;a.x=x;a.y=y;R.splice(j,1);ch=true;break}}}
+ SL.rects=R.slice(0,300).sort((a,b)=>(Math.round(a.y/Math.max(1,h/20))-Math.round(b.y/Math.max(1,h/20)))||a.x-b.x)}
+function slDraw(){const{img,rects,sc}=SL;sg.clearRect(0,0,slc.width,slc.height);sg.imageSmoothingEnabled=false;sg.drawImage(img,0,0,slc.width,slc.height);
+ for(const r of rects){sg.fillStyle=r.on?'rgba(79,179,212,.18)':'rgba(0,0,0,.45)';sg.fillRect(r.x*sc,r.y*sc,r.w*sc,r.h*sc);sg.setLineDash(r.on?[]:[4,3]);sg.strokeStyle=r.on?'#1c9bc4':'#888';sg.lineWidth=2;sg.strokeRect(r.x*sc,r.y*sc,r.w*sc,r.h*sc)}
+ if(sd){sg.setLineDash([5,4]);sg.strokeStyle='#d2461f';sg.strokeRect(sd.a[0]*sc,sd.a[1]*sc,(sd.b[0]-sd.a[0])*sc,(sd.b[1]-sd.a[1])*sc)}sg.setLineDash([]);
+ $('sln').textContent=CFG.lang==='en'?`Selected ${rects.filter(r=>r.on).length} of ${rects.length}. Click a box to toggle it, drag to select your own area.`:`Выбрано ${rects.filter(r=>r.on).length} из ${rects.length}. Клик по рамке включает или выключает её, перетаскивание выделяет свою область.`}
+const slp=e=>{const r=slc.getBoundingClientRect();return[(e.clientX-r.left)*slc.width/r.width/SL.sc,(e.clientY-r.top)*slc.height/r.height/SL.sc]};
+slc.onpointerdown=e=>{if(!SL)return;slc.setPointerCapture(e.pointerId);const p=slp(e);sd={a:p,b:p,sx:e.clientX,sy:e.clientY}};
+slc.onpointermove=e=>{if(sd){sd.b=slp(e);slDraw()}};
+slc.onpointerup=e=>{if(!sd)return;const{img}=SL;if(Math.hypot(e.clientX-sd.sx,e.clientY-sd.sy)>5){const x=Math.max(0,Math.min(sd.a[0],sd.b[0])),y=Math.max(0,Math.min(sd.a[1],sd.b[1])),x1=Math.min(img.width,Math.max(sd.a[0],sd.b[0])),y1=Math.min(img.height,Math.max(sd.a[1],sd.b[1]));if(x1-x>1&&y1-y>1)SL.rects.push({x:Math.round(x),y:Math.round(y),w:Math.round(x1-x),h:Math.round(y1-y),on:true})}
+ else{const[x,y]=sd.b;for(let i=SL.rects.length-1;i>=0;i--){const r=SL.rects[i];if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h){r.on=!r.on;break}}}sd=null;slDraw()};
+function slAdd(whole){const{img}=SL,L=whole?[{x:0,y:0,w:img.width,h:img.height}]:SL.rects.filter(r=>r.on);if(!L.length)return;
+ L.forEach((r,i)=>{const c=document.createElement('canvas');c.width=r.w;c.height=r.h;c.getContext('2d').drawImage(img,r.x,r.y,r.w,r.h,0,0,r.w,r.h);const u=c.toDataURL();libAdd({src:u,name:tr('Спрайт')});loadImg(u,im=>{addSprite(im);const k=Math.min(1,160/Math.max(im.width,im.height));setKey(S.sel,S.f,L.length===1?{s:k}:{s:k,x:90+(i%5)*115,y:70+Math.floor(i/5)*100});render();props();filmSync(true)})});slClose()}
+$('mA').onclick=()=>setMode('auto');$('mG').onclick=()=>setMode('grid');$('mM').onclick=()=>setMode('manual');
+$('gap').onchange=()=>{autoSlice();slDraw()};$('gc').onchange=$('gr').onchange=()=>{gridSlice();slDraw()};
+$('sAll').onclick=()=>{SL.rects.forEach(r=>r.on=true);slDraw()};$('sNone').onclick=()=>{SL.rects.forEach(r=>r.on=false);slDraw()};
+$('sOk').onclick=()=>slAdd(false);$('sWh').onclick=()=>slAdd(true);$('sNo').onclick=slClose;$('cut').onclick=()=>S.sel&&openSlicer(S.sel.img);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&SL)slClose()});
+// горячие клавиши
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||SL||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
+ if(act(e))e.preventDefault();
+ else if(k==='arrowleft')go(S.f-1);else if(k==='arrowright')go(S.f+1);else if(k==='f6'){e.preventDefault();$('keyF').click()}});
+addLayer();addLayer();S.layers[0].name='Фон';S.layers[1].name='Персонаж';S.l=1;buildTL();render();applyLang();cpLoad();dwTop();kbList();libLoad();
+</script>
+</body>
+</html>
